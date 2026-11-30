@@ -39,6 +39,7 @@ struct Shortcut {
         Shortcut(keyCode: keyCode, keyEquivalent: letter.lowercased(), keySymbol: letter.uppercased())
     }
 
+    // swiftlint:disable:next cyclomatic_complexity
     static func `default`(for position: ScreenPosition) -> Shortcut {
         switch position {
         case .half(.left): return arrow(kVK_LeftArrow, NSLeftArrowFunctionKey, "←")

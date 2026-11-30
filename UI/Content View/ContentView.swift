@@ -231,7 +231,10 @@ private extension ContentView {
 
         return [
             ShortcutGroup(title: String(localized: "Half Split"), shortcuts: keys([.half(.left), .half(.right)])),
-            ShortcutGroup(title: String(localized: "Vertical Split"), shortcuts: keys([.vertical(.top), .vertical(.bottom)])),
+            ShortcutGroup(
+                title: String(localized: "Vertical Split"),
+                shortcuts: keys([.vertical(.top), .vertical(.bottom)])
+            ),
             ShortcutGroup(
                 title: String(localized: "Corners"),
                 shortcuts: keys([.corner(.topLeft), .corner(.topRight), .corner(.bottomLeft), .corner(.bottomRight)])
@@ -240,9 +243,12 @@ private extension ContentView {
                 title: String(localized: "1/3 Split"),
                 shortcuts: keys([.third(.left), .third(.center), .third(.right)])
             ),
-            ShortcutGroup(title: String(localized: "2/3 Split"), shortcuts: keys([.twoThirds(.left), .twoThirds(.right)])),
+            ShortcutGroup(
+                title: String(localized: "2/3 Split"),
+                shortcuts: keys([.twoThirds(.left), .twoThirds(.right)])
+            ),
             ShortcutGroup(title: String(localized: "Center"), shortcuts: keys([.generic(.center)])),
-            ShortcutGroup(title: String(localized: "Full Screen"), shortcuts: keys([.generic(.fullScreen)])),
+            ShortcutGroup(title: String(localized: "Full Screen"), shortcuts: keys([.generic(.fullScreen)]))
         ]
     }
 

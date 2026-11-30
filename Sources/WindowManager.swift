@@ -67,7 +67,8 @@ final class WindowManager {
         let perform = { [weak self] in
             guard let self else { return }
             guard let window = self.focusedWindow(of: app) else {
-                Logger.windows.info("No movable window found for \(app.localizedName ?? "unknown app", privacy: .public).")
+                let name = app.localizedName ?? "unknown app"
+                Logger.windows.info("No movable window found for \(name, privacy: .public).")
                 NSSound.beep()
                 return
             }
@@ -184,7 +185,10 @@ enum AccessibilityPermission {
         let alert = NSAlert()
         alert.messageText = String(localized: "Accessibility Permission Required")
         alert.informativeText = String(
-            localized: "WindowWeaver needs Accessibility permission to move and resize windows. Enable WindowWeaver in System Settings > Privacy & Security > Accessibility."
+            localized: """
+            WindowWeaver needs Accessibility permission to move and resize windows. \
+            Enable WindowWeaver in System Settings > Privacy & Security > Accessibility.
+            """
         )
         alert.addButton(withTitle: String(localized: "Open Settings"))
         alert.addButton(withTitle: String(localized: "Cancel"))
@@ -212,24 +216,26 @@ private extension AXUIElement {
         return value as? T
     }
 
-    func axValue<T>(_ attribute: String, type: AXValueType, default defaultValue: T) -> T? {
+    func axValue(_ attribute: String) -> AXValue? {
         var raw: CFTypeRef?
         guard AXUIElementCopyAttributeValue(self, attribute as CFString, &raw) == .success,
               let raw, CFGetTypeID(raw) == AXValueGetTypeID()
         else { return nil }
 
         // swiftlint:disable:next force_cast
-        let value = raw as! AXValue
-        var result = defaultValue
-        return AXValueGetValue(value, type, &result) ? result : nil
+        return (raw as! AXValue)
     }
 
     var position: CGPoint? {
-        axValue(kAXPositionAttribute, type: .cgPoint, default: .zero)
+        guard let value = axValue(kAXPositionAttribute) else { return nil }
+        var point = CGPoint.zero
+        return AXValueGetValue(value, .cgPoint, &point) ? point : nil
     }
 
     var size: CGSize? {
-        axValue(kAXSizeAttribute, type: .cgSize, default: .zero)
+        guard let value = axValue(kAXSizeAttribute) else { return nil }
+        var size = CGSize.zero
+        return AXValueGetValue(value, .cgSize, &size) ? size : nil
     }
 
     func setPosition(_ point: CGPoint) {

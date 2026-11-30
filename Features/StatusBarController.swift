@@ -41,7 +41,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
             [.half(.left), .half(.right), .vertical(.top), .vertical(.bottom)],
             [.corner(.topLeft), .corner(.topRight), .corner(.bottomLeft), .corner(.bottomRight)],
             [.third(.left), .third(.center), .third(.right), .twoThirds(.left), .twoThirds(.right)],
-            [.generic(.center), .generic(.fullScreen)],
+            [.generic(.center), .generic(.fullScreen)]
         ]
 
         for group in groups {

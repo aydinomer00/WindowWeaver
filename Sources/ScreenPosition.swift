@@ -40,7 +40,7 @@ enum ScreenPosition: Hashable {
         .corner(.topLeft), .corner(.topRight), .corner(.bottomLeft), .corner(.bottomRight),
         .third(.left), .third(.center), .third(.right),
         .twoThirds(.left), .twoThirds(.right),
-        .generic(.center), .generic(.fullScreen),
+        .generic(.center), .generic(.fullScreen)
     ]
 }
 
@@ -52,6 +52,7 @@ extension ScreenPosition {
     ///
     /// Both `area` and the result use Cocoa coordinates (origin at the bottom-left,
     /// y grows upwards), so "top" means a larger y value.
+    // swiftlint:disable:next cyclomatic_complexity
     func frame(in area: CGRect) -> CGRect {
         let width = area.width
         let height = area.height
