@@ -6,6 +6,20 @@ All notable changes to WindowWeaver will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- Default shortcuts moved to ⌃⌥ so they no longer override ⌘⇧←/→/↓ text selection or the ⌃⌘Space emoji picker
+- Windows now respect the menu bar and Dock (visible screen area)
+- Correct placement on multiple displays (Accessibility/Cocoa coordinate conversion)
+- App Sandbox enabled, temporary entitlement exceptions removed
+- Launch at login is opt-in and uses SMAppService
+- Minimum macOS version lowered to 13
+- Logging via os.Logger instead of print
+
+### Removed
+- Unused AppleScript-based window code
+
 ## [1.0.0] - 2024-02-09
 
 ### Added

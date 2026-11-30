@@ -1,11 +1,10 @@
 //
 //  WindowWeaverrApp.swift
-//  ekranBolme
+//  WindowWeaver
 //
 //  Created by Ömer Murat Aydın on 7.02.2025.
 //
 
-// ekranBolmeApp.swift
 import SwiftUI
 
 @main
@@ -20,10 +19,5 @@ struct WindowWeaverrApp: App {
         .commands {
             CommandGroup(replacing: .newItem) {}
         }
-    }
-
-    init() {
-        // Status bar controller'ı başlat
-        _ = StatusBarController.shared
     }
 }

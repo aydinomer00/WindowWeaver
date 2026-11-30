@@ -1,133 +1,153 @@
 //
 //  KeyboardShortcuts.swift
-//  ekranBolme
+//  WindowWeaver
 //
 //  Created by Ömer Murat Aydın on 8.02.2025.
 //
 
+import AppKit
 import Carbon
-import Foundation
+import os
 
-class KeyboardShortcuts {
+/// A global keyboard shortcut. All default shortcuts use ⌃⌥ so they don't clash with
+/// system and text editing shortcuts such as ⌘⇧← (select to line start) or ⌃⌘Space (emoji).
+struct Shortcut {
+    let keyCode: Int
+    /// Key equivalent used to show the shortcut in menus.
+    let keyEquivalent: String
+    /// Human readable key symbol.
+    let keySymbol: String
+
+    static let modifierSymbols = "⌃⌥"
+    static let carbonModifiers = UInt32(controlKey | optionKey)
+    static let menuModifiers: NSEvent.ModifierFlags = [.control, .option]
+
+    var displayString: String {
+        Self.modifierSymbols + keySymbol
+    }
+
+    private static func functionKey(_ value: Int) -> String {
+        guard let scalar = UnicodeScalar(value) else { return "" }
+        return String(Character(scalar))
+    }
+
+    private static func arrow(_ keyCode: Int, _ functionKey: Int, _ symbol: String) -> Shortcut {
+        Shortcut(keyCode: keyCode, keyEquivalent: Self.functionKey(functionKey), keySymbol: symbol)
+    }
+
+    private static func letter(_ keyCode: Int, _ letter: String) -> Shortcut {
+        Shortcut(keyCode: keyCode, keyEquivalent: letter.lowercased(), keySymbol: letter.uppercased())
+    }
+
+    static func `default`(for position: ScreenPosition) -> Shortcut {
+        switch position {
+        case .half(.left): return arrow(kVK_LeftArrow, NSLeftArrowFunctionKey, "←")
+        case .half(.right): return arrow(kVK_RightArrow, NSRightArrowFunctionKey, "→")
+        case .vertical(.top): return arrow(kVK_UpArrow, NSUpArrowFunctionKey, "↑")
+        case .vertical(.bottom): return arrow(kVK_DownArrow, NSDownArrowFunctionKey, "↓")
+        case .corner(.topLeft): return letter(kVK_ANSI_U, "U")
+        case .corner(.topRight): return letter(kVK_ANSI_I, "I")
+        case .corner(.bottomLeft): return letter(kVK_ANSI_J, "J")
+        case .corner(.bottomRight): return letter(kVK_ANSI_K, "K")
+        case .third(.left): return letter(kVK_ANSI_D, "D")
+        case .third(.center): return letter(kVK_ANSI_F, "F")
+        case .third(.right): return letter(kVK_ANSI_G, "G")
+        case .twoThirds(.left): return letter(kVK_ANSI_E, "E")
+        case .twoThirds(.right): return letter(kVK_ANSI_T, "T")
+        case .generic(.center): return letter(kVK_ANSI_C, "C")
+        case .generic(.fullScreen): return Shortcut(keyCode: kVK_Return, keyEquivalent: "\r", keySymbol: "↩")
+        }
+    }
+}
+
+final class KeyboardShortcuts {
     static let shared = KeyboardShortcuts()
-    private let windowManager = WindowManager.shared
 
-    private init() {
-        registerGlobalHotKeys()
-    }
+    /// "WWvr"
+    private static let signature: OSType = 0x5757_7672
 
-    private func registerGlobalHotKeys() {
-        // Left 2/3 split
-        registerHotKey(
-            id: 1,
-            keyCode: UInt32(kVK_LeftArrow),
-            modifiers: UInt32(cmdKey | optionKey | shiftKey)
-        ) { [weak self] in
-            self?.windowManager.resize(.twoThirds(.left))
-        }
+    private var actions: [UInt32: () -> Void] = [:]
+    private var hotKeyRefs: [EventHotKeyRef] = []
+    private var eventHandler: EventHandlerRef?
 
-        // Right 2/3 split
-        registerHotKey(
-            id: 2,
-            keyCode: UInt32(kVK_RightArrow),
-            modifiers: UInt32(cmdKey | optionKey | shiftKey)
-        ) { [weak self] in
-            self?.windowManager.resize(.twoThirds(.right))
-        }
+    private init() {}
 
-        // Left 1/3 split
-        registerHotKey(
-            id: 3,
-            keyCode: UInt32(kVK_LeftArrow),
-            modifiers: UInt32(cmdKey | shiftKey)
-        ) { [weak self] in
-            self?.windowManager.resize(.third(.left))
-        }
+    /// Installs the Carbon event handler and registers the default shortcuts.
+    func start() {
+        guard eventHandler == nil else { return }
+        installEventHandler()
 
-        // Center 1/3 split
-        registerHotKey(
-            id: 4,
-            keyCode: UInt32(kVK_DownArrow),
-            modifiers: UInt32(cmdKey | shiftKey)
-        ) { [weak self] in
-            self?.windowManager.resize(.third(.center))
-        }
-
-        // Right 1/3 split
-        registerHotKey(
-            id: 5,
-            keyCode: UInt32(kVK_RightArrow),
-            modifiers: UInt32(cmdKey | shiftKey)
-        ) { [weak self] in
-            self?.windowManager.resize(.third(.right))
-        }
-
-        // Left half split
-        registerHotKey(
-            id: 6,
-            keyCode: UInt32(kVK_LeftArrow),
-            modifiers: UInt32(cmdKey | controlKey)
-        ) { [weak self] in
-            self?.windowManager.resize(.half(.left))
-        }
-
-        // Right half split
-        registerHotKey(
-            id: 7,
-            keyCode: UInt32(kVK_RightArrow),
-            modifiers: UInt32(cmdKey | controlKey)
-        ) { [weak self] in
-            self?.windowManager.resize(.half(.right))
-        }
-
-        // Full screen
-        registerHotKey(
-            id: 8,
-            keyCode: UInt32(kVK_Return),
-            modifiers: UInt32(cmdKey | controlKey)
-        ) { [weak self] in
-            self?.windowManager.resize(.generic(.fullScreen))
-        }
-
-        // Center window
-        registerHotKey(
-            id: 9,
-            keyCode: UInt32(kVK_Space),
-            modifiers: UInt32(cmdKey | controlKey)
-        ) { [weak self] in
-            self?.windowManager.resize(.generic(.center))
+        for (index, position) in ScreenPosition.allCases.enumerated() {
+            let shortcut = Shortcut.default(for: position)
+            register(id: UInt32(index + 1), shortcut: shortcut) {
+                WindowManager.shared.resize(position)
+            }
         }
     }
 
-    private func registerHotKey(id: Int, keyCode: UInt32, modifiers: UInt32, action: @escaping () -> Void) {
+    private func register(id: UInt32, shortcut: Shortcut, action: @escaping () -> Void) {
         var hotKeyRef: EventHotKeyRef?
+        let hotKeyID = EventHotKeyID(signature: Self.signature, id: id)
 
-        // Create a unique ID for the hot key
-        let hotKeyID = EventHotKeyID(signature: OSType(id), id: UInt32(id))
-
-        // Save the hot key callback
-        HotKeyCallbacks.shared.callbacks[id] = action
-
-        // Register the hot key
         let status = RegisterEventHotKey(
-            keyCode,
-            modifiers,
+            UInt32(shortcut.keyCode),
+            Shortcut.carbonModifiers,
             hotKeyID,
             GetEventDispatcherTarget(),
             0,
             &hotKeyRef
         )
 
+        guard status == noErr, let hotKeyRef else {
+            Logger.shortcuts.error(
+                "Failed to register \(shortcut.displayString, privacy: .public): \(status)"
+            )
+            return
+        }
+
+        actions[id] = action
+        hotKeyRefs.append(hotKeyRef)
+    }
+
+    fileprivate func handle(id: UInt32) {
+        guard let action = actions[id] else { return }
+        DispatchQueue.main.async(execute: action)
+    }
+
+    private func installEventHandler() {
+        var eventType = EventTypeSpec(
+            eventClass: OSType(kEventClassKeyboard),
+            eventKind: UInt32(kEventHotKeyPressed)
+        )
+
+        let status = InstallEventHandler(
+            GetEventDispatcherTarget(),
+            { _, event, _ -> OSStatus in
+                var hotKeyID = EventHotKeyID()
+                let status = GetEventParameter(
+                    event,
+                    EventParamName(kEventParamDirectObject),
+                    EventParamType(typeEventHotKeyID),
+                    nil,
+                    MemoryLayout<EventHotKeyID>.size,
+                    nil,
+                    &hotKeyID
+                )
+
+                guard status == noErr, hotKeyID.signature == KeyboardShortcuts.signature else {
+                    return OSStatus(eventNotHandledErr)
+                }
+                KeyboardShortcuts.shared.handle(id: hotKeyID.id)
+                return noErr
+            },
+            1,
+            &eventType,
+            nil,
+            &eventHandler
+        )
+
         if status != noErr {
-            print("Failed to register hot key: \(status)")
+            Logger.shortcuts.error("Failed to install hot key handler: \(status)")
         }
     }
-}
-
-// HotKeyCallbacks.swift - Helper class to store callbacks
-class HotKeyCallbacks {
-    static let shared = HotKeyCallbacks()
-    var callbacks: [Int: () -> Void] = [:]
-
-    private init() {}
 }

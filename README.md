@@ -37,15 +37,22 @@ Launch the app and grant the necessary permissions
 
 ⌨️ Keyboard Shortcuts
 
-<img width="135" alt="image" src="https://github.com/user-attachments/assets/3039c446-8f69-4c3d-9858-b577c793bb8f" />
+All shortcuts use ⌃ Control + ⌥ Option, so they don't clash with text editing shortcuts.
+
+| Action | Shortcut |
+| --- | --- |
+| Left / Right half | ⌃⌥← / ⌃⌥→ |
+| Top / Bottom half | ⌃⌥↑ / ⌃⌥↓ |
+| Corners (top-left, top-right, bottom-left, bottom-right) | ⌃⌥U / I / J / K |
+| Left / Center / Right third | ⌃⌥D / F / G |
+| Left / Right two-thirds | ⌃⌥E / ⌃⌥T |
+| Center | ⌃⌥C |
+| Full screen | ⌃⌥↩ |
 
 🔧 System Requirements
 
--macOS 11.0 or later
-
--64-bit processor
-
--Accessibility permissions
+- macOS 13 Ventura or later
+- Accessibility permission (System Settings > Privacy & Security > Accessibility)
 
 🔒 Privacy & Security
 
