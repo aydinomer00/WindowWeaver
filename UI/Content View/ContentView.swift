@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     let windowManager = WindowManager.shared
+    @ObservedObject private var shortcutStore = ShortcutStore.shared
     @State private var viewWidth: CGFloat = 0
 
     private var isCompactWidth: Bool { viewWidth < 700 }
@@ -187,17 +188,24 @@ private extension ContentView {
                 .foregroundColor(.textSecondary)
 
             Grid(horizontalSpacing: 24, verticalSpacing: 8) {
-                ForEach(shortcutGroups, id: \.self) { group in
+                ForEach(PositionGroup.all) { group in
                     GridRow {
                         Text(group.title)
                             .gridColumnAlignment(.trailing)
-                        shortcutView(text: group.shortcuts)
+                        shortcutView(text: shortcutsText(for: group.positions))
                             .gridColumnAlignment(.leading)
                     }
                 }
             }
             .font(.custom("SF Pro Text", size: 14))
             .foregroundColor(.textSecondary)
+
+            Button {
+                SettingsWindowController.shared.show()
+            } label: {
+                Label("Customize Shortcuts…", systemImage: "keyboard")
+            }
+            .buttonStyle(.bordered)
         }
         .padding()
         .background(
@@ -217,39 +225,10 @@ private extension ContentView {
         )
     }
 
-    struct ShortcutGroup: Hashable {
-        let title: String
-        let shortcuts: String
-    }
-
-    var shortcutGroups: [ShortcutGroup] {
-        func keys(_ positions: [ScreenPosition]) -> String {
-            Shortcut.modifierSymbols + " + " + positions
-                .map { Shortcut.default(for: $0).keySymbol }
-                .joined(separator: " / ")
-        }
-
-        return [
-            ShortcutGroup(title: String(localized: "Half Split"), shortcuts: keys([.half(.left), .half(.right)])),
-            ShortcutGroup(
-                title: String(localized: "Vertical Split"),
-                shortcuts: keys([.vertical(.top), .vertical(.bottom)])
-            ),
-            ShortcutGroup(
-                title: String(localized: "Corners"),
-                shortcuts: keys([.corner(.topLeft), .corner(.topRight), .corner(.bottomLeft), .corner(.bottomRight)])
-            ),
-            ShortcutGroup(
-                title: String(localized: "1/3 Split"),
-                shortcuts: keys([.third(.left), .third(.center), .third(.right)])
-            ),
-            ShortcutGroup(
-                title: String(localized: "2/3 Split"),
-                shortcuts: keys([.twoThirds(.left), .twoThirds(.right)])
-            ),
-            ShortcutGroup(title: String(localized: "Center"), shortcuts: keys([.generic(.center)])),
-            ShortcutGroup(title: String(localized: "Full Screen"), shortcuts: keys([.generic(.fullScreen)]))
-        ]
+    func shortcutsText(for positions: [ScreenPosition]) -> String {
+        positions
+            .map { shortcutStore.shortcut(for: $0)?.displayString ?? "–" }
+            .joined(separator: "  ")
     }
 
     func button(for screenPosition: ScreenPosition) -> some View {
@@ -272,7 +251,7 @@ private extension ContentView {
             )
     }
 
-    func sectionTitle(_ title: String) -> some View {
+    func sectionTitle(_ title: LocalizedStringKey) -> some View {
         Text(title)
             .font(.custom("SF Pro Text", size: 16))
             .fontWeight(.semibold)

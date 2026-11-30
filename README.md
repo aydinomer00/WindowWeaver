@@ -49,6 +49,8 @@ All shortcuts use ⌃ Control + ⌥ Option, so they don't clash with text editin
 | Center | ⌃⌥C |
 | Full screen | ⌃⌥↩ |
 
+Every shortcut can be changed or turned off in Settings (menu bar icon › Settings…).
+
 🔧 System Requirements
 
 - macOS 13 Ventura or later

@@ -1,0 +1,459 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "2/3 Split": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2/3 Bölme"
+          }
+        }
+      }
+    },
+    "Accessibility Permission": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erişilebilirlik İzni"
+          }
+        }
+      }
+    },
+    "Accessibility Permission Required": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erişilebilirlik İzni Gerekli"
+          }
+        }
+      }
+    },
+    "Accessibility Settings…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erişilebilirlik Ayarları…"
+          }
+        }
+      }
+    },
+    "Advanced Window Management": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gelişmiş Pencere Yönetimi"
+          }
+        }
+      }
+    },
+    "Another app is already using this shortcut.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kısayol başka bir uygulama tarafından kullanılıyor."
+          }
+        }
+      }
+    },
+    "Bottom Half": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alt Yarı"
+          }
+        }
+      }
+    },
+    "Bottom Left": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sol Alt"
+          }
+        }
+      }
+    },
+    "Bottom Right": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sağ Alt"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vazgeç"
+          }
+        }
+      }
+    },
+    "Center": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ortala"
+          }
+        }
+      }
+    },
+    "Center 1/3": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orta 1/3"
+          }
+        }
+      }
+    },
+    "Corner Controls": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Köşeler"
+          }
+        }
+      }
+    },
+    "Corners": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Köşeler"
+          }
+        }
+      }
+    },
+    "Customize Shortcuts…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kısayolları Özelleştir…"
+          }
+        }
+      }
+    },
+    "Exit": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çıkış"
+          }
+        }
+      }
+    },
+    "Full Screen": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tam Ekran"
+          }
+        }
+      }
+    },
+    "General": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genel"
+          }
+        }
+      }
+    },
+    "Granted": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verildi"
+          }
+        }
+      }
+    },
+    "Half Split": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yarım Bölme"
+          }
+        }
+      }
+    },
+    "Keyboard Shortcuts": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klavye Kısayolları"
+          }
+        }
+      }
+    },
+    "Launch at Login": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Girişte Başlat"
+          }
+        }
+      }
+    },
+    "Left 1/3": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sol 1/3"
+          }
+        }
+      }
+    },
+    "Left 2/3": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sol 2/3"
+          }
+        }
+      }
+    },
+    "Left Half": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sol Yarı"
+          }
+        }
+      }
+    },
+    "Open Settings": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayarları Aç"
+          }
+        }
+      }
+    },
+    "Open System Settings": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sistem Ayarlarını Aç"
+          }
+        }
+      }
+    },
+    "Other": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diğer"
+          }
+        }
+      }
+    },
+    "Press keys…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuşlara basın…"
+          }
+        }
+      }
+    },
+    "Quit WindowWeaver": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WindowWeaver'dan Çık"
+          }
+        }
+      }
+    },
+    "Record Shortcut": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kısayol Kaydet"
+          }
+        }
+      }
+    },
+    "Remove Shortcut": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kısayolu Kaldır"
+          }
+        }
+      }
+    },
+    "Restore Defaults": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varsayılanlara Dön"
+          }
+        }
+      }
+    },
+    "Right 1/3": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sağ 1/3"
+          }
+        }
+      }
+    },
+    "Right 2/3": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sağ 2/3"
+          }
+        }
+      }
+    },
+    "Right Half": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sağ Yarı"
+          }
+        }
+      }
+    },
+    "Settings…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayarlar…"
+          }
+        }
+      }
+    },
+    "Shortcuts need at least one of ⌘, ⌃ or ⌥. Press Esc to cancel recording.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kısayolda ⌘, ⌃ veya ⌥ tuşlarından en az biri olmalı. Kaydı iptal etmek için Esc'e basın."
+          }
+        }
+      }
+    },
+    "Third Split": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Üçte Bir Bölme"
+          }
+        }
+      }
+    },
+    "Top Half": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Üst Yarı"
+          }
+        }
+      }
+    },
+    "Top Left": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sol Üst"
+          }
+        }
+      }
+    },
+    "Top Right": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sağ Üst"
+          }
+        }
+      }
+    },
+    "Vertical Split": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dikey Bölme"
+          }
+        }
+      }
+    },
+    "WindowWeaver": {
+      "shouldTranslate": false
+    },
+    "WindowWeaver Settings": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WindowWeaver Ayarları"
+          }
+        }
+      }
+    },
+    "WindowWeaver needs Accessibility permission to move and resize windows. Enable WindowWeaver in System Settings > Privacy & Security > Accessibility.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WindowWeaver'ın pencereleri taşıyıp boyutlandırabilmesi için Erişilebilirlik iznine ihtiyacı var. Sistem Ayarları > Gizlilik ve Güvenlik > Erişilebilirlik bölümünden WindowWeaver'ı açın."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

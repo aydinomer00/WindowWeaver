@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Settings window (menu bar › Settings…, ⌘,): record your own shortcut for every action, turn shortcuts off, restore defaults
+- Warning when another app already owns a shortcut
+- Launch at login toggle and Accessibility permission status in Settings
+- Turkish localization
+
 ### Changed
 - Default shortcuts moved to ⌃⌥ so they no longer override ⌘⇧←/→/↓ text selection or the ⌃⌘Space emoji picker
 - Windows now respect the menu bar and Dock (visible screen area)

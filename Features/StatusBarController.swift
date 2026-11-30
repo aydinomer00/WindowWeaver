@@ -37,19 +37,20 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         let menu = NSMenu()
         menu.delegate = self
 
-        let groups: [[ScreenPosition]] = [
-            [.half(.left), .half(.right), .vertical(.top), .vertical(.bottom)],
-            [.corner(.topLeft), .corner(.topRight), .corner(.bottomLeft), .corner(.bottomRight)],
-            [.third(.left), .third(.center), .third(.right), .twoThirds(.left), .twoThirds(.right)],
-            [.generic(.center), .generic(.fullScreen)]
-        ]
-
-        for group in groups {
-            for position in group {
+        for group in PositionGroup.all {
+            for position in group.positions {
                 menu.addItem(menuItem(for: position))
             }
             menu.addItem(.separator())
         }
+
+        let settingsItem = NSMenuItem(
+            title: String(localized: "Settings…"),
+            action: #selector(openSettings),
+            keyEquivalent: ","
+        )
+        settingsItem.target = self
+        menu.addItem(settingsItem)
 
         launchAtLoginItem.title = String(localized: "Launch at Login")
         launchAtLoginItem.action = #selector(toggleLaunchAtLogin)
@@ -78,22 +79,27 @@ final class StatusBarController: NSObject, NSMenuDelegate {
 
     private func menuItem(for position: ScreenPosition) -> NSMenuItem {
         let configuration = ModernButtonConfig.config(for: position)
-        let shortcut = Shortcut.default(for: position)
-
         let item = NSMenuItem(
             title: configuration.title,
             action: #selector(resizeFromMenu(_:)),
-            keyEquivalent: shortcut.keyEquivalent
+            keyEquivalent: ""
         )
-        item.keyEquivalentModifierMask = Shortcut.menuModifiers
         item.image = NSImage(systemSymbolName: configuration.systemIconName, accessibilityDescription: nil)
         item.representedObject = position
         item.target = self
         return item
     }
 
-    func menuWillOpen(_: NSMenu) {
+    func menuWillOpen(_ menu: NSMenu) {
         launchAtLoginItem.state = LaunchAtLogin.isEnabled ? .on : .off
+
+        // Shortcuts can change in Settings, so refresh what the menu shows.
+        for item in menu.items {
+            guard let position = item.representedObject as? ScreenPosition else { continue }
+            let shortcut = ShortcutStore.shared.shortcut(for: position)
+            item.keyEquivalent = shortcut?.keyEquivalent ?? ""
+            item.keyEquivalentModifierMask = shortcut?.menuModifiers ?? []
+        }
     }
 
     // MARK: - Actions
@@ -106,6 +112,10 @@ final class StatusBarController: NSObject, NSMenuDelegate {
     @objc private func toggleLaunchAtLogin() {
         LaunchAtLogin.isEnabled.toggle()
         launchAtLoginItem.state = LaunchAtLogin.isEnabled ? .on : .off
+    }
+
+    @objc private func openSettings() {
+        SettingsWindowController.shared.show()
     }
 
     @objc private func openAccessibilitySettings() {

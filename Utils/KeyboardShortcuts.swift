@@ -7,92 +7,77 @@
 
 import AppKit
 import Carbon
+import Combine
 import os
 
-/// A global keyboard shortcut. All default shortcuts use ⌃⌥ so they don't clash with
-/// system and text editing shortcuts such as ⌘⇧← (select to line start) or ⌃⌘Space (emoji).
-struct Shortcut {
-    let keyCode: Int
-    /// Key equivalent used to show the shortcut in menus.
-    let keyEquivalent: String
-    /// Human readable key symbol.
-    let keySymbol: String
-
-    static let modifierSymbols = "⌃⌥"
-    static let carbonModifiers = UInt32(controlKey | optionKey)
-    static let menuModifiers: NSEvent.ModifierFlags = [.control, .option]
-
-    var displayString: String {
-        Self.modifierSymbols + keySymbol
-    }
-
-    private static func functionKey(_ value: Int) -> String {
-        guard let scalar = UnicodeScalar(value) else { return "" }
-        return String(Character(scalar))
-    }
-
-    private static func arrow(_ keyCode: Int, _ functionKey: Int, _ symbol: String) -> Shortcut {
-        Shortcut(keyCode: keyCode, keyEquivalent: Self.functionKey(functionKey), keySymbol: symbol)
-    }
-
-    private static func letter(_ keyCode: Int, _ letter: String) -> Shortcut {
-        Shortcut(keyCode: keyCode, keyEquivalent: letter.lowercased(), keySymbol: letter.uppercased())
-    }
-
-    // swiftlint:disable:next cyclomatic_complexity
-    static func `default`(for position: ScreenPosition) -> Shortcut {
-        switch position {
-        case .half(.left): return arrow(kVK_LeftArrow, NSLeftArrowFunctionKey, "←")
-        case .half(.right): return arrow(kVK_RightArrow, NSRightArrowFunctionKey, "→")
-        case .vertical(.top): return arrow(kVK_UpArrow, NSUpArrowFunctionKey, "↑")
-        case .vertical(.bottom): return arrow(kVK_DownArrow, NSDownArrowFunctionKey, "↓")
-        case .corner(.topLeft): return letter(kVK_ANSI_U, "U")
-        case .corner(.topRight): return letter(kVK_ANSI_I, "I")
-        case .corner(.bottomLeft): return letter(kVK_ANSI_J, "J")
-        case .corner(.bottomRight): return letter(kVK_ANSI_K, "K")
-        case .third(.left): return letter(kVK_ANSI_D, "D")
-        case .third(.center): return letter(kVK_ANSI_F, "F")
-        case .third(.right): return letter(kVK_ANSI_G, "G")
-        case .twoThirds(.left): return letter(kVK_ANSI_E, "E")
-        case .twoThirds(.right): return letter(kVK_ANSI_T, "T")
-        case .generic(.center): return letter(kVK_ANSI_C, "C")
-        case .generic(.fullScreen): return Shortcut(keyCode: kVK_Return, keyEquivalent: "\r", keySymbol: "↩")
-        }
-    }
-}
-
-final class KeyboardShortcuts {
+/// Registers the shortcuts from `ShortcutStore` as system-wide hot keys.
+final class KeyboardShortcuts: ObservableObject {
     static let shared = KeyboardShortcuts()
 
     /// "WWvr"
     private static let signature: OSType = 0x5757_7672
 
-    private var actions: [UInt32: () -> Void] = [:]
+    /// Positions whose shortcut could not be registered, usually because another app owns it.
+    @Published private(set) var failedPositions: Set<ScreenPosition> = []
+
+    private let store = ShortcutStore.shared
+    private var positionsByID: [UInt32: ScreenPosition] = [:]
     private var hotKeyRefs: [EventHotKeyRef] = []
     private var eventHandler: EventHandlerRef?
+    private var isPaused = false
+    private var storeObserver: AnyCancellable?
 
     private init() {}
 
-    /// Installs the Carbon event handler and registers the default shortcuts.
+    /// Installs the Carbon event handler, registers the saved shortcuts and
+    /// re-registers them whenever they change.
     func start() {
         guard eventHandler == nil else { return }
         installEventHandler()
 
-        for (index, position) in ScreenPosition.allCases.enumerated() {
-            let shortcut = Shortcut.default(for: position)
-            register(id: UInt32(index + 1), shortcut: shortcut) {
-                WindowManager.shared.resize(position)
-            }
-        }
+        storeObserver = store.$shortcuts
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.reload() }
     }
 
-    private func register(id: UInt32, shortcut: Shortcut, action: @escaping () -> Void) {
+    /// Temporarily turns all hot keys off, e.g. while the user records a new shortcut.
+    func pause() {
+        isPaused = true
+        unregisterAll()
+    }
+
+    func resume() {
+        isPaused = false
+        reload()
+    }
+
+    private func reload() {
+        unregisterAll()
+        guard !isPaused else { return }
+
+        var failed: Set<ScreenPosition> = []
+        for (index, position) in ScreenPosition.allCases.enumerated() {
+            guard let shortcut = store.shortcut(for: position) else { continue }
+            if !register(id: UInt32(index + 1), shortcut: shortcut, position: position) {
+                failed.insert(position)
+            }
+        }
+        failedPositions = failed
+    }
+
+    private func unregisterAll() {
+        hotKeyRefs.forEach { UnregisterEventHotKey($0) }
+        hotKeyRefs.removeAll()
+        positionsByID.removeAll()
+    }
+
+    private func register(id: UInt32, shortcut: Shortcut, position: ScreenPosition) -> Bool {
         var hotKeyRef: EventHotKeyRef?
         let hotKeyID = EventHotKeyID(signature: Self.signature, id: id)
 
         let status = RegisterEventHotKey(
             UInt32(shortcut.keyCode),
-            Shortcut.carbonModifiers,
+            shortcut.modifiers,
             hotKeyID,
             GetEventDispatcherTarget(),
             0,
@@ -100,19 +85,20 @@ final class KeyboardShortcuts {
         )
 
         guard status == noErr, let hotKeyRef else {
-            Logger.shortcuts.error(
-                "Failed to register \(shortcut.displayString, privacy: .public): \(status)"
-            )
-            return
+            Logger.shortcuts.error("Failed to register \(shortcut.displayString, privacy: .public): \(status)")
+            return false
         }
 
-        actions[id] = action
+        positionsByID[id] = position
         hotKeyRefs.append(hotKeyRef)
+        return true
     }
 
     fileprivate func handle(id: UInt32) {
-        guard let action = actions[id] else { return }
-        DispatchQueue.main.async(execute: action)
+        guard let position = positionsByID[id] else { return }
+        DispatchQueue.main.async {
+            WindowManager.shared.resize(position)
+        }
     }
 
     private func installEventHandler() {

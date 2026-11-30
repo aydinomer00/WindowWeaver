@@ -42,6 +42,18 @@ enum ScreenPosition: Hashable {
         .twoThirds(.left), .twoThirds(.right),
         .generic(.center), .generic(.fullScreen)
     ]
+
+    /// Stable identifier used when saving settings.
+    var storageKey: String {
+        switch self {
+        case let .corner(position): return "corner.\(position)"
+        case let .half(position): return "half.\(position)"
+        case let .third(position): return "third.\(position)"
+        case let .twoThirds(position): return "twoThirds.\(position)"
+        case let .vertical(position): return "vertical.\(position)"
+        case let .generic(position): return "generic.\(position)"
+        }
+    }
 }
 
 extension ScreenPosition {
