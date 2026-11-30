@@ -28,6 +28,7 @@ final class SettingsWindowController {
     private func makeWindow() -> NSWindow {
         let tabs = NSTabViewController()
         tabs.tabStyle = .toolbar
+        tabs.canPropagateSelectedChildViewControllerTitle = true
         tabs.addTabViewItem(Self.tab(
             GeneralSettingsView(),
             label: String(localized: "General"),
@@ -55,6 +56,7 @@ final class SettingsWindowController {
     private static func tab(_ view: some View, label: String, symbol: String) -> NSTabViewItem {
         let controller = NSHostingController(rootView: view)
         controller.sizingOptions = .preferredContentSize
+        controller.title = label
         let item = NSTabViewItem(viewController: controller)
         item.label = label
         item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: label)
@@ -109,7 +111,8 @@ struct GeneralSettingsView: View {
         }
         .formStyle(.grouped)
         .scrollDisabled(true)
-        .frame(width: 520, height: 330)
+        .frame(width: 520)
+        .fixedSize(horizontal: false, vertical: true)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             accessibilityGranted = AccessibilityPermission.isGranted
             launchAtLogin = LaunchAtLogin.isEnabled
