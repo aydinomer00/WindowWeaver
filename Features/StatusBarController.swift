@@ -8,12 +8,14 @@
 import Cocoa
 import os
 import ServiceManagement
+import SwiftUI
 
-final class StatusBarController: NSObject, NSMenuDelegate {
+/// Owns the menu bar icon. A left click opens the layout panel, a right click a short menu.
+final class StatusBarController: NSObject {
     static let shared = StatusBarController()
 
     private var statusItem: NSStatusItem?
-    private let launchAtLoginItem = NSMenuItem()
+    private lazy var popover: NSPopover = makePopover()
 
     override private init() {
         super.init()
@@ -23,103 +25,87 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         guard statusItem == nil else { return }
 
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        item.button?.image = NSImage(
-            systemSymbolName: "rectangle.split.3x1",
-            accessibilityDescription: "WindowWeaver"
-        )
-        item.menu = makeMenu()
+        if let button = item.button {
+            button.image = NSImage(
+                systemSymbolName: "rectangle.split.2x2",
+                accessibilityDescription: "WindowWeaver"
+            )
+            button.target = self
+            button.action = #selector(statusItemClicked(_:))
+            button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        }
         statusItem = item
     }
 
-    // MARK: - Menu
+    // MARK: - Popover
 
-    private func makeMenu() -> NSMenu {
-        let menu = NSMenu()
-        menu.delegate = self
+    private func makePopover() -> NSPopover {
+        let popover = NSPopover()
+        popover.behavior = .transient
+        popover.animates = true
+        let panel = MenuBarPanel(
+            onSelect: { [weak self] position in self?.select(position) },
+            onOpenSettings: { [weak self] in self?.openSettings() },
+            onQuit: { NSApp.terminate(nil) }
+        )
+        let controller = NSHostingController(rootView: panel)
+        controller.sizingOptions = .preferredContentSize
+        popover.contentViewController = controller
+        return popover
+    }
 
-        for group in PositionGroup.all {
-            for position in group.positions {
-                menu.addItem(menuItem(for: position))
-            }
-            menu.addItem(.separator())
+    @objc private func statusItemClicked(_ sender: NSStatusBarButton) {
+        if NSApp.currentEvent?.type == .rightMouseUp {
+            showContextMenu()
+        } else {
+            togglePopover(relativeTo: sender)
         }
+    }
+
+    private func togglePopover(relativeTo button: NSStatusBarButton) {
+        if popover.isShown {
+            popover.performClose(nil)
+        } else {
+            NSApp.activate(ignoringOtherApps: true)
+            popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+            popover.contentViewController?.view.window?.makeKey()
+        }
+    }
+
+    private func select(_ position: ScreenPosition) {
+        popover.performClose(nil)
+        WindowManager.shared.resize(position)
+    }
+
+    // MARK: - Context menu
+
+    private func showContextMenu() {
+        guard let statusItem else { return }
+        let menu = NSMenu()
 
         let settingsItem = NSMenuItem(
             title: String(localized: "Settings…"),
             action: #selector(openSettings),
-            keyEquivalent: ","
+            keyEquivalent: ""
         )
         settingsItem.target = self
         menu.addItem(settingsItem)
-
-        launchAtLoginItem.title = String(localized: "Launch at Login")
-        launchAtLoginItem.action = #selector(toggleLaunchAtLogin)
-        launchAtLoginItem.target = self
-        menu.addItem(launchAtLoginItem)
-
-        let accessibilityItem = NSMenuItem(
-            title: String(localized: "Accessibility Settings…"),
-            action: #selector(openAccessibilitySettings),
-            keyEquivalent: ""
-        )
-        accessibilityItem.target = self
-        menu.addItem(accessibilityItem)
-
         menu.addItem(.separator())
-
-        let quitItem = NSMenuItem(
+        menu.addItem(NSMenuItem(
             title: String(localized: "Quit WindowWeaver"),
             action: #selector(NSApplication.terminate(_:)),
-            keyEquivalent: "q"
-        )
-        menu.addItem(quitItem)
-
-        return menu
-    }
-
-    private func menuItem(for position: ScreenPosition) -> NSMenuItem {
-        let configuration = ModernButtonConfig.config(for: position)
-        let item = NSMenuItem(
-            title: configuration.title,
-            action: #selector(resizeFromMenu(_:)),
             keyEquivalent: ""
-        )
-        item.image = NSImage(systemSymbolName: configuration.systemIconName, accessibilityDescription: nil)
-        item.representedObject = position
-        item.target = self
-        return item
-    }
+        ))
 
-    func menuWillOpen(_ menu: NSMenu) {
-        launchAtLoginItem.state = LaunchAtLogin.isEnabled ? .on : .off
-
-        // Shortcuts can change in Settings, so refresh what the menu shows.
-        for item in menu.items {
-            guard let position = item.representedObject as? ScreenPosition else { continue }
-            let shortcut = ShortcutStore.shared.shortcut(for: position)
-            item.keyEquivalent = shortcut?.keyEquivalent ?? ""
-            item.keyEquivalentModifierMask = shortcut?.menuModifiers ?? []
-        }
-    }
-
-    // MARK: - Actions
-
-    @objc private func resizeFromMenu(_ sender: NSMenuItem) {
-        guard let position = sender.representedObject as? ScreenPosition else { return }
-        WindowManager.shared.resize(position)
-    }
-
-    @objc private func toggleLaunchAtLogin() {
-        LaunchAtLogin.isEnabled.toggle()
-        launchAtLoginItem.state = LaunchAtLogin.isEnabled ? .on : .off
+        // Attach the menu only while it's open so a left click keeps opening the panel.
+        statusItem.menu = menu
+        statusItem.button?.performClick(nil)
+        statusItem.menu = nil
     }
 
     @objc private func openSettings() {
+        popover.performClose(nil)
         SettingsWindowController.shared.show()
-    }
-
-    @objc private func openAccessibilitySettings() {
-        AccessibilityPermission.openSettings()
     }
 }
 

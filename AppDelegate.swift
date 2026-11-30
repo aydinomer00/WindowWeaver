@@ -5,12 +5,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         StatusBarController.shared.install()
         KeyboardShortcuts.shared.start()
         DragSnapper.shared.startIfEnabled()
-
-        // Shows the system prompt once if WindowWeaver isn't in the Accessibility list yet.
-        AccessibilityPermission.requestIfNeeded()
+        WelcomeWindowController.shared.showIfNeeded()
     }
 
+    /// Opening the app again from Finder or Launchpad shows Settings, since it has no main window.
     func applicationShouldHandleReopen(_: NSApplication, hasVisibleWindows _: Bool) -> Bool {
-        true
+        SettingsWindowController.shared.show()
+        return false
     }
 }

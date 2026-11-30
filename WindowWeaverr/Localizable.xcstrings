@@ -1,12 +1,12 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "2/3 Split": {
+    "About": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "2/3 Bölme"
+            "value": "Hakkında"
           }
         }
       }
@@ -31,22 +31,22 @@
         }
       }
     },
-    "Accessibility Settings…": {
+    "Accessibility permission needed": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erişilebilirlik Ayarları…"
+            "value": "Erişilebilirlik izni gerekli"
           }
         }
       }
     },
-    "Advanced Window Management": {
+    "Allow Accessibility access": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gelişmiş Pencere Yönetimi"
+            "value": "Erişilebilirlik iznini verin"
           }
         }
       }
@@ -57,6 +57,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu kısayol başka bir uygulama tarafından kullanılıyor."
+          }
+        }
+      }
+    },
+    "Arrange windows with the keyboard, the menu bar or by dragging.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pencerelerinizi klavyeyle, menü çubuğundan ya da sürükleyerek düzenleyin."
           }
         }
       }
@@ -121,12 +131,32 @@
         }
       }
     },
-    "Corner Controls": {
+    "Choose a layout": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Köşeler"
+            "value": "Bir yerleşim seçin"
+          }
+        }
+      }
+    },
+    "Click the icon to pick a layout. Right-click for Settings and Quit.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simgeye tıklayıp bir yerleşim seçin. Ayarlar ve Çıkış için sağ tıklayın."
+          }
+        }
+      }
+    },
+    "Click to open System Settings": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sistem Ayarları'nı açmak için tıklayın"
           }
         }
       }
@@ -161,12 +191,12 @@
         }
       }
     },
-    "Exit": {
+    "Find it in the menu bar": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çıkış"
+            "value": "Menü çubuğunda bulun"
           }
         }
       }
@@ -191,6 +221,19 @@
         }
       }
     },
+    "Get Started": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başlayalım"
+          }
+        }
+      }
+    },
+    "GitHub": {
+      "shouldTranslate": false
+    },
     "Granted": {
       "localizations": {
         "tr": {
@@ -201,22 +244,12 @@
         }
       }
     },
-    "Half Split": {
+    "Halves": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yarım Bölme"
-          }
-        }
-      }
-    },
-    "Keyboard Shortcuts": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Klavye Kısayolları"
+            "value": "Yarımlar"
           }
         }
       }
@@ -261,6 +294,16 @@
         }
       }
     },
+    "Needed to move and resize other apps' windows.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diğer uygulamaların pencerelerini taşımak ve boyutlandırmak için gerekli."
+          }
+        }
+      }
+    },
     "Next Display": {
       "localizations": {
         "tr": {
@@ -291,12 +334,32 @@
         }
       }
     },
+    "Or drag a window to a screen edge to snap it.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya da pencereyi ekran kenarına sürükleyip yerleştirin."
+          }
+        }
+      }
+    },
     "Other": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Diğer"
+          }
+        }
+      }
+    },
+    "Permission granted. You're all set.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İzin verildi, her şey hazır."
           }
         }
       }
@@ -401,12 +464,22 @@
         }
       }
     },
-    "Shortcuts need at least one of ⌘, ⌃ or ⌥. Press Esc to cancel recording.": {
+    "Shortcuts": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kısayolda ⌘, ⌃ veya ⌥ tuşlarından en az biri olmalı. Kaydı iptal etmek için Esc'e basın."
+            "value": "Kısayollar"
+          }
+        }
+      }
+    },
+    "Shortcuts need ⌘, ⌃ or ⌥. Esc cancels, ⌫ removes.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kısayolda ⌘, ⌃ veya ⌥ olmalı. Esc iptal eder, ⌫ siler."
           }
         }
       }
@@ -421,12 +494,12 @@
         }
       }
     },
-    "Third Split": {
+    "Thirds": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Üçte Bir Bölme"
+            "value": "Üçte birler"
           }
         }
       }
@@ -461,12 +534,32 @@
         }
       }
     },
-    "Vertical Split": {
+    "Use keyboard shortcuts": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dikey Bölme"
+            "value": "Klavye kısayollarını kullanın"
+          }
+        }
+      }
+    },
+    "Version %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sürüm %@"
+          }
+        }
+      }
+    },
+    "Welcome to WindowWeaver": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WindowWeaver'a Hoş Geldiniz"
           }
         }
       }
@@ -474,22 +567,22 @@
     "WindowWeaver": {
       "shouldTranslate": false
     },
-    "WindowWeaver Settings": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "WindowWeaver Ayarları"
-          }
-        }
-      }
-    },
     "WindowWeaver needs Accessibility permission to move and resize windows. Enable WindowWeaver in System Settings > Privacy & Security > Accessibility.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "WindowWeaver'ın pencereleri taşıyıp boyutlandırabilmesi için Erişilebilirlik iznine ihtiyacı var. Sistem Ayarları > Gizlilik ve Güvenlik > Erişilebilirlik bölümünden WindowWeaver'ı açın."
+          }
+        }
+      }
+    },
+    "WindowWeaver needs it to move other apps' windows.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WindowWeaver'ın diğer uygulamaların pencerelerini taşıyabilmesi için gerekli."
           }
         }
       }

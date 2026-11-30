@@ -7,17 +7,17 @@
 
 import SwiftUI
 
+/// WindowWeaver lives in the menu bar. Its windows (welcome, settings) are managed by
+/// AppKit controllers, so the only scene here is an empty Settings scene.
 @main
 struct WindowWeaverrApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
     var body: some Scene {
-        WindowGroup {
-            ContentView()
+        Settings {
+            EmptyView()
         }
-        .windowStyle(.hiddenTitleBar)
         .commands {
-            CommandGroup(replacing: .newItem) {}
             CommandGroup(replacing: .appSettings) {
                 Button("Settings…") {
                     SettingsWindowController.shared.show()

@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Turkish localization
 
 ### Changed
+- New native macOS design: menu bar panel with drawn layout icons, toolbar-style Settings (General, Shortcuts, About), welcome window for first launch
+- The custom dark main window was replaced by the menu bar panel and the welcome window
 - Default shortcuts moved to ⌃⌥ so they no longer override ⌘⇧←/→/↓ text selection or the ⌃⌘Space emoji picker
 - Windows now respect the menu bar and Dock (visible screen area)
 - Correct placement on multiple displays (Accessibility/Cocoa coordinate conversion)
