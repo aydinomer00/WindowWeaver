@@ -205,8 +205,29 @@ final class WindowManager {
             rememberOriginal(current, of: window)
         }
         window.setFrame(axFrame)
+        keepOnScreen(window, target: axFrame)
         // Store what the app actually accepted; some apps round or limit sizes.
         restoreEntries[window]?.applied = window.frame ?? axFrame
+    }
+
+    /// Apps with a minimum size (e.g. Chrome is at least 614 pt wide) can end up larger
+    /// than the target and stick out past the screen edge. Slide them back inside.
+    private func keepOnScreen(_ window: AXUIElement, target: CGRect) {
+        guard let actual = window.frame else { return }
+        let targetCocoa = Self.cocoaFrame(fromAccessibility: target)
+        guard let screen = NSScreen.screens.first(where: { $0.visibleFrame.intersects(targetCocoa) }) else { return }
+        let visible = Self.accessibilityFrame(fromCocoa: screen.visibleFrame)
+
+        var origin = actual.origin
+        if actual.maxX > visible.maxX {
+            origin.x = max(visible.minX, visible.maxX - actual.width)
+        }
+        if actual.maxY > visible.maxY {
+            origin.y = max(visible.minY, visible.maxY - actual.height)
+        }
+        if origin != actual.origin {
+            window.setPosition(origin)
+        }
     }
 
     private func rememberOriginal(_ current: CGRect, of window: AXUIElement) {
@@ -303,6 +324,8 @@ enum AccessibilityPermission {
 
 // MARK: - AXUIElement helpers
 
+private let enhancedUserInterfaceAttribute = "AXEnhancedUserInterface"
+
 extension AXUIElement {
     func copyAttribute<T>(_ attribute: String) -> T? {
         var value: CFTypeRef?
@@ -341,9 +364,40 @@ extension AXUIElement {
     /// Size → position → size: the first resize keeps the window from being clamped
     /// by its old screen, the final one corrects apps that limit size by position.
     func setFrame(_ frame: CGRect) {
+        // Apps such as Chrome and Electron apps turn on AXEnhancedUserInterface, which
+        // animates every change and leaves the window in the wrong place. Turn it off
+        // while moving and restore it afterwards.
+        let app = applicationElement
+        let enhanced = app?.boolAttribute(enhancedUserInterfaceAttribute) == true
+        if enhanced {
+            app?.setBoolAttribute(enhancedUserInterfaceAttribute, false)
+        }
+        defer {
+            if enhanced {
+                app?.setBoolAttribute(enhancedUserInterfaceAttribute, true)
+            }
+        }
+
         setSize(frame.size)
         setPosition(frame.origin)
         setSize(frame.size)
+    }
+
+    private var applicationElement: AXUIElement? {
+        var pid: pid_t = 0
+        guard AXUIElementGetPid(self, &pid) == .success else { return nil }
+        return AXUIElementCreateApplication(pid)
+    }
+
+    private func boolAttribute(_ attribute: String) -> Bool? {
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(self, attribute as CFString, &value) == .success else { return nil }
+        return (value as? NSNumber)?.boolValue
+    }
+
+    private func setBoolAttribute(_ attribute: String, _ newValue: Bool) {
+        let value: CFBoolean = newValue ? kCFBooleanTrue : kCFBooleanFalse
+        AXUIElementSetAttributeValue(self, attribute as CFString, value)
     }
 
     func setPosition(_ point: CGPoint) {
