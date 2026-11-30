@@ -157,7 +157,11 @@ struct ShortcutRecorder: View {
     }
 
     private func toggleRecording() {
-        isRecording ? stopRecording() : startRecording()
+        if isRecording {
+            stopRecording()
+        } else {
+            startRecording()
+        }
     }
 
     private func startRecording() {
@@ -173,7 +177,7 @@ struct ShortcutRecorder: View {
 
     private func handle(_ event: NSEvent) {
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
-        let hasModifiers = !flags.intersection([.command, .control, .option, .shift]).isEmpty
+        let hasModifiers = !flags.isDisjoint(with: [.command, .control, .option, .shift])
 
         if Int(event.keyCode) == kVK_Escape, !hasModifiers {
             stopRecording()

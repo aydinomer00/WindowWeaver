@@ -100,7 +100,7 @@ extension Shortcut {
     /// because a global shortcut without them would swallow normal typing.
     init?(event: NSEvent) {
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
-        guard !flags.intersection([.command, .control, .option]).isEmpty else { return nil }
+        guard !flags.isDisjoint(with: [.command, .control, .option]) else { return nil }
 
         var modifiers: UInt32 = 0
         if flags.contains(.command) { modifiers |= UInt32(cmdKey) }
