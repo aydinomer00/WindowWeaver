@@ -82,6 +82,10 @@ private extension ModernButtonConfig {
             return .init(title: String(localized: "Center"), systemIconName: "rectangle.center.filled")
         case .fullScreen:
             return .init(title: String(localized: "Full Screen"), systemIconName: "rectangle.fill")
+        case .nextDisplay:
+            return .init(title: String(localized: "Next Display"), systemIconName: "rectangle.2.swap")
+        case .restore:
+            return .init(title: String(localized: "Restore"), systemIconName: "arrow.uturn.backward.square")
         }
     }
 }
@@ -117,7 +121,7 @@ struct PositionGroup: Identifiable {
             ),
             PositionGroup(
                 title: String(localized: "Other"),
-                positions: [.generic(.center), .generic(.fullScreen)]
+                positions: [.generic(.center), .generic(.fullScreen), .generic(.nextDisplay), .generic(.restore)]
             )
         ]
     }

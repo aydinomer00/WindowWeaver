@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Drag a window to a screen edge or corner to snap it, with a live preview (can be turned off in Settings)
+- Next Display (⌃⌥⌘→): move a window to the next monitor, keeping its relative size and place
+- Restore (⌃⌥⌫): put a window back where it was before WindowWeaver moved it
 - Settings window (menu bar › Settings…, ⌘,): record your own shortcut for every action, turn shortcuts off, restore defaults
 - Warning when another app already owns a shortcut
 - Launch at login toggle and Accessibility permission status in Settings

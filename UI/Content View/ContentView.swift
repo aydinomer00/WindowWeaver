@@ -120,6 +120,8 @@ private extension ContentView {
             VStack(spacing: 12) {
                 button(for: .generic(.center))
                 button(for: .generic(.fullScreen))
+                button(for: .generic(.nextDisplay))
+                button(for: .generic(.restore))
             }
         }
     }
@@ -175,6 +177,8 @@ private extension ContentView {
                 VStack(spacing: 16) {
                     button(for: .generic(.center))
                     button(for: .generic(.fullScreen))
+                    button(for: .generic(.nextDisplay))
+                    button(for: .generic(.restore))
                 }
             }
         }

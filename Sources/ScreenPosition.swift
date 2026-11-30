@@ -24,6 +24,10 @@ enum ScreenPosition: Hashable {
     enum Generic: Hashable {
         case center
         case fullScreen
+        /// Moves the window to the next display, keeping its relative size and place.
+        case nextDisplay
+        /// Puts the window back where it was before WindowWeaver moved it.
+        case restore
     }
 
     case corner(_ position: Corner)
@@ -40,7 +44,8 @@ enum ScreenPosition: Hashable {
         .corner(.topLeft), .corner(.topRight), .corner(.bottomLeft), .corner(.bottomRight),
         .third(.left), .third(.center), .third(.right),
         .twoThirds(.left), .twoThirds(.right),
-        .generic(.center), .generic(.fullScreen)
+        .generic(.center), .generic(.fullScreen),
+        .generic(.nextDisplay), .generic(.restore)
     ]
 
     /// Stable identifier used when saving settings.
@@ -100,7 +105,8 @@ extension ScreenPosition {
 
         case let .generic(generic):
             switch generic {
-            case .fullScreen:
+            case .fullScreen, .nextDisplay, .restore:
+                // Next display and restore don't map to a fixed area; WindowManager handles them.
                 return area
             case .center:
                 let size = CGSize(width: width * Self.centerScale, height: height * Self.centerScale)
@@ -112,5 +118,40 @@ extension ScreenPosition {
                 )
             }
         }
+    }
+}
+
+// MARK: - Drag to snap
+
+extension ScreenPosition {
+    /// Distance from a screen edge, in points, that counts as touching it.
+    static let snapEdgeMargin: CGFloat = 5
+    /// Length of the corner zones along each edge.
+    static let snapCornerLength: CGFloat = 80
+
+    /// The position a window dragged to `point` should snap to, or nil when the
+    /// cursor isn't touching an edge of `screenFrame`. Both use Cocoa coordinates.
+    static func snapPosition(for point: CGPoint, in screenFrame: CGRect) -> ScreenPosition? {
+        let margin = snapEdgeMargin
+        let corner = snapCornerLength
+
+        let atLeft = point.x <= screenFrame.minX + margin
+        let atRight = point.x >= screenFrame.maxX - margin - 1
+        let atTop = point.y >= screenFrame.maxY - margin - 1
+        let atBottom = point.y <= screenFrame.minY + margin
+
+        let nearLeft = point.x <= screenFrame.minX + corner
+        let nearRight = point.x >= screenFrame.maxX - corner
+        let nearTop = point.y >= screenFrame.maxY - corner
+        let nearBottom = point.y <= screenFrame.minY + corner
+
+        if (atLeft && nearTop) || (atTop && nearLeft) { return .corner(.topLeft) }
+        if (atRight && nearTop) || (atTop && nearRight) { return .corner(.topRight) }
+        if (atLeft && nearBottom) || (atBottom && nearLeft) { return .corner(.bottomLeft) }
+        if (atRight && nearBottom) || (atBottom && nearRight) { return .corner(.bottomRight) }
+        if atLeft { return .half(.left) }
+        if atRight { return .half(.right) }
+        if atTop { return .generic(.fullScreen) }
+        return nil
     }
 }

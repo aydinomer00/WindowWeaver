@@ -151,6 +151,16 @@
         }
       }
     },
+    "Drag a window to a corner, the left or right edge, or the top edge for full screen.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pencereyi bir köşeye, sol ya da sağ kenara sürükleyin. Tam ekran için üst kenara sürükleyin."
+          }
+        }
+      }
+    },
     "Exit": {
       "localizations": {
         "tr": {
@@ -251,6 +261,16 @@
         }
       }
     },
+    "Next Display": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonraki Ekran"
+          }
+        }
+      }
+    },
     "Open Settings": {
       "localizations": {
         "tr": {
@@ -321,6 +341,16 @@
         }
       }
     },
+    "Restore": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eski Boyuta Dön"
+          }
+        }
+      }
+    },
     "Restore Defaults": {
       "localizations": {
         "tr": {
@@ -377,6 +407,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kısayolda ⌘, ⌃ veya ⌥ tuşlarından en az biri olmalı. Kaydı iptal etmek için Esc'e basın."
+          }
+        }
+      }
+    },
+    "Snap windows by dragging them to screen edges": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pencereleri ekran kenarına sürükleyerek yerleştir"
           }
         }
       }

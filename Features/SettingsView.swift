@@ -41,6 +41,7 @@ struct SettingsView: View {
     @ObservedObject private var hotKeys = KeyboardShortcuts.shared
 
     @State private var launchAtLogin = LaunchAtLogin.isEnabled
+    @State private var dragToSnap = DragSnapper.isEnabled
     @State private var accessibilityGranted = AccessibilityPermission.isGranted
 
     var body: some View {
@@ -52,6 +53,14 @@ struct SettingsView: View {
                         LaunchAtLogin.isEnabled = newValue
                         launchAtLogin = LaunchAtLogin.isEnabled
                     }
+
+                Toggle(isOn: $dragToSnap) {
+                    Text("Snap windows by dragging them to screen edges")
+                    Text("Drag a window to a corner, the left or right edge, or the top edge for full screen.")
+                }
+                .onChange(of: dragToSnap) { newValue in
+                    DragSnapper.isEnabled = newValue
+                }
 
                 LabeledContent("Accessibility Permission") {
                     if accessibilityGranted {
@@ -91,7 +100,7 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 480, height: 640)
+        .frame(width: 500, height: 680)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             accessibilityGranted = AccessibilityPermission.isGranted
             launchAtLogin = LaunchAtLogin.isEnabled

@@ -134,6 +134,9 @@ extension Shortcut {
         case .twoThirds(.right): return Shortcut(keyCode: kVK_ANSI_T, character: "t")
         case .generic(.center): return Shortcut(keyCode: kVK_ANSI_C, character: "c")
         case .generic(.fullScreen): return Shortcut(keyCode: kVK_Return, character: "")
+        case .generic(.nextDisplay):
+            return Shortcut(keyCode: kVK_RightArrow, character: "", modifiers: defaultModifiers | UInt32(cmdKey))
+        case .generic(.restore): return Shortcut(keyCode: kVK_Delete, character: "")
         }
     }
 }

@@ -14,6 +14,9 @@ WindowWeaver is a powerful and intuitive window management tool designed for mac
 🎯 Center windows (customizable size)
 🖥️ Full-screen mode
 🔝 Quick access from the menu bar
+🧲 Drag a window to a screen edge or corner to snap it
+🖥️ Move windows between displays
+↩️ Restore a window to its previous size
 
 <img width="158" alt="image" src="https://github.com/user-attachments/assets/212e7552-bfb4-48e8-92df-b7190cb1f321" />
 
@@ -48,6 +51,8 @@ All shortcuts use ⌃ Control + ⌥ Option, so they don't clash with text editin
 | Left / Right two-thirds | ⌃⌥E / ⌃⌥T |
 | Center | ⌃⌥C |
 | Full screen | ⌃⌥↩ |
+| Next display | ⌃⌥⌘→ |
+| Restore previous size | ⌃⌥⌫ |
 
 Every shortcut can be changed or turned off in Settings (menu bar icon › Settings…).
 

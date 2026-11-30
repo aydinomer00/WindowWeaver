@@ -25,6 +25,18 @@ final class WindowManager {
     private var lastActiveApp: NSRunningApplication?
     private var activationObserver: NSObjectProtocol?
 
+    /// Where each window was before WindowWeaver moved it, for `.generic(.restore)`.
+    private struct RestoreEntry {
+        /// Frame before the first move, in Accessibility coordinates.
+        let original: CGRect
+        /// Frame WindowWeaver last applied. If the window no longer has it,
+        /// the user moved it by hand and the next move records a new original.
+        var applied: CGRect
+    }
+
+    private var restoreEntries: [AXUIElement: RestoreEntry] = [:]
+    private static let maxRestoreEntries = 100
+
     private init() {
         let frontmost = NSWorkspace.shared.frontmostApplication
         if let frontmost, !Self.isOwnApp(frontmost) {
@@ -72,7 +84,7 @@ final class WindowManager {
                 NSSound.beep()
                 return
             }
-            self.move(window, to: screenPosition)
+            self.perform(screenPosition, on: window)
         }
 
         if app.isActive {
@@ -100,6 +112,12 @@ final class WindowManager {
         return nil
     }
 
+    /// The focused window of the frontmost app other than WindowWeaver.
+    func frontmostWindow() -> AXUIElement? {
+        guard let app = NSWorkspace.shared.frontmostApplication, !Self.isOwnApp(app) else { return nil }
+        return focusedWindow(of: app)
+    }
+
     private func focusedWindow(of app: NSRunningApplication) -> AXUIElement? {
         let appElement = AXUIElementCreateApplication(app.processIdentifier)
 
@@ -115,27 +133,103 @@ final class WindowManager {
 
     // MARK: - Moving
 
-    private func move(_ window: AXUIElement, to screenPosition: ScreenPosition) {
-        guard let screen = screen(for: window) else {
-            Logger.windows.error("No screen available.")
+    private func perform(_ screenPosition: ScreenPosition, on window: AXUIElement) {
+        switch screenPosition {
+        case .generic(.restore):
+            restore(window)
+        case .generic(.nextDisplay):
+            moveToNextDisplay(window)
+        default:
+            guard let screen = screen(for: window) else {
+                Logger.windows.error("No screen available.")
+                return
+            }
+            snap(window, to: screenPosition, on: screen)
+        }
+    }
+
+    /// Moves `window` to `screenPosition` on `screen`.
+    /// - Parameter originalFrame: the frame to restore later, in Accessibility coordinates.
+    ///   Defaults to the window's current frame.
+    func snap(
+        _ window: AXUIElement,
+        to screenPosition: ScreenPosition,
+        on screen: NSScreen,
+        originalFrame: CGRect? = nil
+    ) {
+        let target = screenPosition.frame(in: screen.visibleFrame).integral
+        apply(Self.accessibilityFrame(fromCocoa: target), to: window, originalFrame: originalFrame)
+    }
+
+    private func moveToNextDisplay(_ window: AXUIElement) {
+        let screens = NSScreen.screens
+        guard screens.count > 1,
+              let current = screen(for: window),
+              let index = screens.firstIndex(of: current),
+              let frame = window.frame
+        else {
+            NSSound.beep()
             return
         }
-        let target = screenPosition.frame(in: screen.visibleFrame).integral
-        let axFrame = Self.accessibilityFrame(fromCocoa: target)
 
-        // Size → position → size: the first resize keeps the window from being clamped
-        // by its old screen, the final one corrects apps that limit size by position.
-        window.setSize(axFrame.size)
-        window.setPosition(axFrame.origin)
-        window.setSize(axFrame.size)
+        let next = screens[(index + 1) % screens.count]
+        let from = current.visibleFrame
+        let to = next.visibleFrame
+        let cocoa = Self.cocoaFrame(fromAccessibility: frame)
+
+        // Keep the window's place and size relative to the visible area.
+        let width = min(cocoa.width / from.width * to.width, to.width)
+        let height = min(cocoa.height / from.height * to.height, to.height)
+        let x = to.minX + (cocoa.minX - from.minX) / from.width * to.width
+        let y = to.minY + (cocoa.minY - from.minY) / from.height * to.height
+        let target = CGRect(
+            x: min(max(x, to.minX), to.maxX - width),
+            y: min(max(y, to.minY), to.maxY - height),
+            width: width,
+            height: height
+        ).integral
+
+        apply(Self.accessibilityFrame(fromCocoa: target), to: window, originalFrame: nil)
+    }
+
+    private func restore(_ window: AXUIElement) {
+        guard let entry = restoreEntries.removeValue(forKey: window) else {
+            NSSound.beep()
+            return
+        }
+        window.setFrame(entry.original)
+    }
+
+    private func apply(_ axFrame: CGRect, to window: AXUIElement, originalFrame: CGRect?) {
+        if let current = originalFrame ?? window.frame {
+            rememberOriginal(current, of: window)
+        }
+        window.setFrame(axFrame)
+        // Store what the app actually accepted; some apps round or limit sizes.
+        restoreEntries[window]?.applied = window.frame ?? axFrame
+    }
+
+    private func rememberOriginal(_ current: CGRect, of window: AXUIElement) {
+        if let entry = restoreEntries[window], Self.isClose(entry.applied, current) {
+            return // Still where we put it: keep the first original.
+        }
+        if restoreEntries.count >= Self.maxRestoreEntries {
+            restoreEntries.removeAll()
+        }
+        restoreEntries[window] = RestoreEntry(original: current, applied: current)
+    }
+
+    private static func isClose(_ lhs: CGRect, _ rhs: CGRect, tolerance: CGFloat = 2) -> Bool {
+        abs(lhs.minX - rhs.minX) <= tolerance && abs(lhs.minY - rhs.minY) <= tolerance
+            && abs(lhs.width - rhs.width) <= tolerance && abs(lhs.height - rhs.height) <= tolerance
     }
 
     /// The screen that contains most of the window, falling back to the main screen.
     private func screen(for window: AXUIElement) -> NSScreen? {
         let fallback = NSScreen.main ?? NSScreen.screens.first
 
-        guard let position = window.position, let size = window.size else { return fallback }
-        let windowFrame = Self.cocoaFrame(fromAccessibility: CGRect(origin: position, size: size))
+        guard let frame = window.frame else { return fallback }
+        let windowFrame = Self.cocoaFrame(fromAccessibility: frame)
 
         let best = NSScreen.screens.max { lhs, rhs in
             Self.area(lhs.frame.intersection(windowFrame)) < Self.area(rhs.frame.intersection(windowFrame))
@@ -209,7 +303,7 @@ enum AccessibilityPermission {
 
 // MARK: - AXUIElement helpers
 
-private extension AXUIElement {
+extension AXUIElement {
     func copyAttribute<T>(_ attribute: String) -> T? {
         var value: CFTypeRef?
         guard AXUIElementCopyAttributeValue(self, attribute as CFString, &value) == .success else { return nil }
@@ -236,6 +330,20 @@ private extension AXUIElement {
         guard let value = axValue(kAXSizeAttribute) else { return nil }
         var size = CGSize.zero
         return AXValueGetValue(value, .cgSize, &size) ? size : nil
+    }
+
+    /// Frame in Accessibility coordinates.
+    var frame: CGRect? {
+        guard let position, let size else { return nil }
+        return CGRect(origin: position, size: size)
+    }
+
+    /// Size → position → size: the first resize keeps the window from being clamped
+    /// by its old screen, the final one corrects apps that limit size by position.
+    func setFrame(_ frame: CGRect) {
+        setSize(frame.size)
+        setPosition(frame.origin)
+        setSize(frame.size)
     }
 
     func setPosition(_ point: CGPoint) {
