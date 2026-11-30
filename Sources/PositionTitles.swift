@@ -2,7 +2,7 @@ import Foundation
 
 extension ScreenPosition {
     /// Localized name shown in the menu bar panel, Settings and tooltips.
-    var title: String { // swiftlint:disable:this cyclomatic_complexity
+    var title: String {
         switch self {
         case .half(.left): return String(localized: "Left Half")
         case .half(.right): return String(localized: "Right Half")
