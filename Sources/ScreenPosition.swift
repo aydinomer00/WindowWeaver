@@ -52,8 +52,7 @@ extension ScreenPosition {
     ///
     /// Both `area` and the result use Cocoa coordinates (origin at the bottom-left,
     /// y grows upwards), so "top" means a larger y value.
-    // swiftlint:disable:next cyclomatic_complexity
-    func frame(in area: CGRect) -> CGRect {
+    func frame(in area: CGRect) -> CGRect { // swiftlint:disable:this cyclomatic_complexity
         let width = area.width
         let height = area.height
 
