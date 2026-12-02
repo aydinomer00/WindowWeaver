@@ -1,5 +1,11 @@
 # WindowWeaver: App Store listing
 
+> **Status (2 Dec 2026):** not submittable yet. App Store requires App Sandbox, and with the
+> sandbox on macOS blocks the Accessibility server (`deny mach-lookup com.apple.axserver
+> (per-pid)`), so no window can be moved. Tested with the real Apple Development signature
+> and with a `temporary-exception.mach-lookup.global-name` entitlement: both failed.
+> The texts and media below also work for a website / notarized DMG release.
+
 Character limits are App Store Connect's. Primary language: Turkish, plus English (U.S.).
 
 ## Basics
