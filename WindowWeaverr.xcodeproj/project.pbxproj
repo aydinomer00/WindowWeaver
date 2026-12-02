@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C1A0000000000000000000B8 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C1A0000000000000000000F8 /* PrivacyInfo.xcprivacy */; };
 		C1A0000000000000000000B7 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0000000000000000000F7 /* WelcomeView.swift */; };
 		C1A0000000000000000000B6 /* MenuBarPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0000000000000000000F6 /* MenuBarPanel.swift */; };
 		C1A0000000000000000000B5 /* LayoutIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0000000000000000000F5 /* LayoutIcon.swift */; };
@@ -25,6 +26,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		C1A0000000000000000000F8 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		C1A0000000000000000000F7 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
 		C1A0000000000000000000F6 /* MenuBarPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarPanel.swift; sourceTree = "<group>"; };
 		C1A0000000000000000000F5 /* LayoutIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutIcon.swift; sourceTree = "<group>"; };
@@ -118,6 +120,7 @@
 				6997AB572D5BC4C100572B10 /* ScreenShots */,
 				6997AB582D5BC4C100572B10 /* Assets.xcassets */,
 				C1A0000000000000000000F3 /* Localizable.xcstrings */,
+				C1A0000000000000000000F8 /* PrivacyInfo.xcprivacy */,
 				6997AB5A2D5BC4C100572B10 /* WindowWeaverr.entitlements */,
 				6997AB5B2D5BC4C100572B10 /* WindowWeaverrApp.swift */,
 			);
@@ -230,6 +233,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C1A0000000000000000000B8 /* PrivacyInfo.xcprivacy in Resources */,
 				C1A0000000000000000000B3 /* Localizable.xcstrings in Resources */,
 				6997AB6A2D5BC4C100572B10 /* Assets.xcassets in Resources */,
 			);
@@ -397,11 +401,12 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = HUA8TA8398;
 				ENABLE_PREVIEWS = YES;
-				ENABLE_APP_SANDBOX = NO;
+				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = WindowWeaver;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2025 Ömer Murat Aydın";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -427,11 +432,12 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = HUA8TA8398;
 				ENABLE_PREVIEWS = YES;
-				ENABLE_APP_SANDBOX = NO;
+				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = WindowWeaver;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2025 Ömer Murat Aydın";
 				LD_RUNPATH_SEARCH_PATHS = (
