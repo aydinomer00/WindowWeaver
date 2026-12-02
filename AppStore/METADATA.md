@@ -18,7 +18,7 @@ Character limits are App Store Connect's. Primary language: Turkish, plus Englis
 | Secondary category | Utilities |
 | Price | Free (or decide) |
 | Age rating | 4+ (no objectionable content) |
-| Version / build | 1.0 (1) — raise the build number for every upload |
+| Version / build | 2.0 (2) — raise the build number for every upload |
 | Copyright | © 2025 Ömer Murat Aydın |
 | Support URL | https://github.com/aydinomer00/WindowWeaver/issues |
 | Privacy Policy URL | https://aydinomer00.github.io/WindowWeaver/privacy (publish `docs/privacy.md` with GitHub Pages) |

@@ -33,10 +33,11 @@ WindowWeaver is a powerful and intuitive window management tool designed for mac
 
 ⚡️ Quick Installation
 
-Download the latest version: WindowWeaver v1.0.0
-Extract the ZIP file
-Move the WindowWeaver application to the Applications folder
-Launch the app and grant the necessary permissions
+1. Download `WindowWeaver-2.0.dmg` from the [latest release](https://github.com/aydinomer00/WindowWeaver/releases/latest).
+2. Open the DMG and drag WindowWeaver to the Applications folder.
+3. Launch it and allow Accessibility access when asked (System Settings › Privacy & Security › Accessibility).
+
+The app is signed with Developer ID and notarized by Apple, so it opens without a Gatekeeper warning.
 
 ⌨️ Keyboard Shortcuts
 
