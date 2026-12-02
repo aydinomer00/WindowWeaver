@@ -46,27 +46,37 @@ IDENTITY=$(sed -n 's/^Authority=\(Developer ID Application: .*\)$/\1/p' <<<"$SIG
 [[ -n "$IDENTITY" ]] || { echo "error: app is not signed with a Developer ID Application certificate"; exit 1; }
 echo "Signed by: $IDENTITY"
 
+if [[ "${SKIP_NOTARIZE:-0}" != 1 ]]; then
+    # Notarize and staple the app itself, so it passes Gatekeeper offline
+    # whether or not the DMG around it is signed.
+    echo "==> Notarizing the app (this can take a few minutes)"
+    ditto -c -k --keepParent "$STAGE/$APP_NAME.app" "$OUT/$APP_NAME.zip"
+    xcrun notarytool submit "$OUT/$APP_NAME.zip" --keychain-profile "$NOTARY_PROFILE" --wait
+    xcrun stapler staple "$STAGE/$APP_NAME.app"
+    rm "$OUT/$APP_NAME.zip"
+    echo "==> Gatekeeper check (app)"
+    spctl --assess --type execute --verbose=2 "$STAGE/$APP_NAME.app"
+fi
+
 echo "==> Creating DMG"
 hdiutil create -volname "$APP_NAME" -srcfolder "$STAGE" -ov -format UDZO "$DMG" -quiet
+
 # Xcode may use a cloud-managed certificate that is not in the local keychain.
-# The DMG signature is optional: notarizing and stapling the DMG is enough.
+# Then the DMG stays unsigned; the stapled app inside still passes Gatekeeper.
+DMG_SIGNED=0
 if security find-identity -v -p codesigning | grep -qF "$IDENTITY"; then
     codesign --sign "$IDENTITY" --timestamp "$DMG"
+    DMG_SIGNED=1
 else
     echo "note: '$IDENTITY' is not in the keychain, leaving the DMG unsigned"
 fi
 
-if [[ "${SKIP_NOTARIZE:-0}" == 1 ]]; then
-    echo "==> Skipping notarization: $DMG"
-    exit 0
+if [[ "${SKIP_NOTARIZE:-0}" != 1 && "$DMG_SIGNED" == 1 ]]; then
+    echo "==> Notarizing the DMG"
+    xcrun notarytool submit "$DMG" --keychain-profile "$NOTARY_PROFILE" --wait
+    xcrun stapler staple "$DMG"
+    spctl --assess --type open --context context:primary-signature --verbose=2 "$DMG"
 fi
-
-echo "==> Notarizing (this can take a few minutes)"
-xcrun notarytool submit "$DMG" --keychain-profile "$NOTARY_PROFILE" --wait
-xcrun stapler staple "$DMG"
-
-echo "==> Gatekeeper check"
-spctl --assess --type open --context context:primary-signature --verbose=2 "$DMG"
 
 shasum -a 256 "$DMG"
 echo "==> Done: $DMG"
