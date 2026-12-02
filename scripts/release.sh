@@ -41,13 +41,20 @@ ln -s /Applications "$STAGE/Applications"
 
 echo "==> Verifying signature"
 codesign --verify --deep --strict --verbose=2 "$STAGE/$APP_NAME.app"
-codesign -dvv "$STAGE/$APP_NAME.app" 2>&1 | grep -E 'Authority=Developer ID Application|TeamIdentifier' \
-    || { echo "error: app is not signed with a Developer ID Application certificate"; exit 1; }
+SIGN_INFO=$(codesign -dvv "$STAGE/$APP_NAME.app" 2>&1)
+IDENTITY=$(sed -n 's/^Authority=\(Developer ID Application: .*\)$/\1/p' <<<"$SIGN_INFO" | head -n 1)
+[[ -n "$IDENTITY" ]] || { echo "error: app is not signed with a Developer ID Application certificate"; exit 1; }
+echo "Signed by: $IDENTITY"
 
 echo "==> Creating DMG"
 hdiutil create -volname "$APP_NAME" -srcfolder "$STAGE" -ov -format UDZO "$DMG" -quiet
-IDENTITY=$(codesign -dvv "$STAGE/$APP_NAME.app" 2>&1 | awk -F= '/^Authority=Developer ID Application/{print $2; exit}')
-codesign --sign "$IDENTITY" --timestamp "$DMG"
+# Xcode may use a cloud-managed certificate that is not in the local keychain.
+# The DMG signature is optional: notarizing and stapling the DMG is enough.
+if security find-identity -v -p codesigning | grep -qF "$IDENTITY"; then
+    codesign --sign "$IDENTITY" --timestamp "$DMG"
+else
+    echo "note: '$IDENTITY' is not in the keychain, leaving the DMG unsigned"
+fi
 
 if [[ "${SKIP_NOTARIZE:-0}" == 1 ]]; then
     echo "==> Skipping notarization: $DMG"
